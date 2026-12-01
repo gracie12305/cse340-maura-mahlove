@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt';
 
-import { createUser, authenticateUser } from '../model/users.js';
+import { createUser, authenticateUser, getAllUsers } from '../model/users.js';
 
 
 const showUserRegistrationForm = (req, res) => {
@@ -77,7 +77,7 @@ const requireLogin = (req, res, next) => {
     next();
 };
 
-const requireRole = (role) => {
+const requireRole = (role, redirectTo = '/') => {
     return (req, res, next) => {
         // Check if user is logged in
         if (!req.session || !req.session.user) {
@@ -88,11 +88,26 @@ const requireRole = (role) => {
         // Check user's role
         if (req.session.user.role_name !== role) {
             req.flash('error', 'You do not have permission to access this page.');
-            return res.redirect('/');
+            return res.redirect(redirectTo);
         }
 
         next();
     };
+};
+
+const showUsers = async (req, res) => {
+    try {
+        const users = await getAllUsers();
+
+        res.render('users', {
+            title: 'Users',
+            users
+        });
+    } catch (error) {
+        console.error('Error getting users:', error);
+        req.flash('error', 'An error occurred while retrieving users.');
+        res.redirect('/dashboard');
+    }
 };
 
 const showDashboard = (req, res) => {
@@ -113,5 +128,6 @@ export {
     processLogout,
     requireLogin,
     requireRole,
-    showDashboard
+    showDashboard,
+    showUsers
 };

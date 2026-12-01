@@ -8,7 +8,9 @@ import {
     processLoginForm,
     processLogout,
     requireLogin,
-    showDashboard
+    requireRole,
+    showDashboard,
+    showUsers
 } from '../controllers/userController.js';
 
 const router = express.Router();
@@ -23,6 +25,7 @@ router.post('/login', processLoginForm);
 router.get('/logout', processLogout);
 
 router.get('/dashboard', requireLogin, showDashboard);
+router.get('/users', requireRole('admin', '/dashboard'), showUsers);
 
 
 export default router;

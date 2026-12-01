@@ -13,6 +13,7 @@ import flash from './src/middleware/flash.js';
 import categoryRoute from './src/routes/categoryRoute.js';
 import organizationRoute from './src/routes/organizationRoute.js';
 import projectRoute from './src/routes/projectRoute.js';
+import userRoute from './src/routes/userRoute.js';
 
 
 
@@ -68,13 +69,23 @@ app.use((req, res, next) => {
 
 // Middleware to make NODE_ENV available to all templates
 app.use((req, res, next) => {
-    res.locals.NODE_ENV = NODE_ENV;
+    res.locals.isLoggedIn = false; // Default to false
+    
+    if (req.session && req.session.user) {
+        res.locals.isLoggedIn = true;
+    }
+
+    res.locals.user = req.session.user || null;
+
+
+    res.locals.NODE_ENV = NODE_ENV; // Make NODE_ENV available in templates
     next();
 });
 
 app.use('/', categoryRoute);
 app.use('/', organizationRoute);
 app.use('/', projectRoute);
+app.use('/', userRoute);
 
 /**
  * Routes

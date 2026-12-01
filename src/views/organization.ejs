@@ -38,11 +38,14 @@
             </ul>
         </section>
 
-        <p>
-            <a href="/edit-organization/<%= organization.organization_id %>">
-                Edit Organization
-            </a>
-        </p>
+        <% if (user && user.role_name==='admin' ) { %>
+            <p>
+                <a href="/edit-organization/<%= organization.organization_id %>">
+                    Edit Organization
+                </a>
+            </p>
+            <% } %>
+
 
         <a href="/organizations">Back to Organizations</a>
 

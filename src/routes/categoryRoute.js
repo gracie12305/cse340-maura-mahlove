@@ -12,6 +12,7 @@ import {
 } from '../controllers/categoryController.js';
 
 import { body } from 'express-validator';
+import { requireRole } from '../controllers/userController.js';
 
 const categoryNameRules = () => {
     return [
@@ -32,14 +33,14 @@ router.get('/categories', buildCategories);
 router.get('/category/:id', buildCategoryDetails);
 
 // Routes to handle the assign categories to project form
-router.get('/assign-categories/:projectId', showAssignCategoriesForm);
-router.post('/assign-categories/:projectId', processAssignCategoriesForm);
+router.get('/assign-categories/:projectId', requireRole('admin'), showAssignCategoriesForm);
+router.post('/assign-categories/:projectId', requireRole('admin'), processAssignCategoriesForm);
 
-router.get('/edit-category/:id', buildEditCategory);
-router.post('/edit-category/:id', categoryNameRules(), processEditCategory);
+router.get('/edit-category/:id', requireRole('admin'), buildEditCategory);
+router.post('/edit-category/:id', requireRole('admin'), categoryNameRules(), processEditCategory);
 
-router.get('/new-category', buildNewCategory);
-router.post('/new-category', categoryNameRules(), processNewCategory);
+router.get('/new-category', requireRole('admin'), buildNewCategory);
+router.post('/new-category', requireRole('admin'), categoryNameRules(), processNewCategory);
 
 
 export default router;

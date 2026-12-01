@@ -11,7 +11,7 @@ import { Pool } from 'pg';
  * The connection string format is:
  * postgresql://username:password@host:port/database
  */
-
+console.log('DB_URL loaded:', Boolean(process.env.DB_URL));
 const pool = new Pool({
     connectionString: process.env.DB_URL,
     ssl: {
@@ -60,12 +60,10 @@ if (process.env.NODE_ENV === 'development' && process.env.ENABLE_SQL_LOGGING ===
                 });
                 return res;
             } catch (error) {
-                console.error('Error in query:', {
-                    text: text.replace(/\s+/g, ' ').trim(),
-                    error: error.message
-                });
+                console.error('Database connection failed:', error);
                 throw error;
             }
+
         },
 
         async close() {

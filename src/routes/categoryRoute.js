@@ -8,23 +8,12 @@ import {
     buildEditCategory,
     processEditCategory,
     buildNewCategory,
-    processNewCategory
+    processNewCategory,
+    categoryNameRules
 } from '../controllers/categoryController.js';
 
-import { body } from 'express-validator';
 import { requireRole } from '../controllers/userController.js';
 
-const categoryNameRules = () => {
-    return [
-        body('categoryName')
-            .trim()
-            .notEmpty()
-            .withMessage('Category name is required.')
-            .bail()
-            .isLength({ min: 3, max: 100 })
-            .withMessage('Category name must be between 3 and 100 characters.')
-    ];
-};
 
 const router = express.Router();
 

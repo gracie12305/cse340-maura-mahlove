@@ -11,7 +11,19 @@ import {
 
 import { getProjectDetails } from '../model/projects.js';
 
-import { validationResult } from 'express-validator';
+import { body, validationResult } from 'express-validator';
+
+const categoryNameRules = () => {
+    return [
+        body('categoryName')
+            .trim()
+            .notEmpty()
+            .withMessage('Category name is required.')
+            .bail()
+            .isLength({ min: 3, max: 100 })
+            .withMessage('Category name must be between 3 and 100 characters.')
+    ];
+};
 
 const buildCategories = async (req, res) => {
     const title = 'Service Project Categories';
@@ -145,6 +157,7 @@ export {
     buildEditCategory,
     processEditCategory,
     buildNewCategory,
-    processNewCategory
+    processNewCategory,
+    categoryNameRules
 };
 

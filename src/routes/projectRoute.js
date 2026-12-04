@@ -1,5 +1,5 @@
 import express from 'express';
-import { requireRole } from '../controllers/userController.js';
+import { requireRole, requireLogin } from '../controllers/userController.js';
 
 import {
     buildProjects,
@@ -8,7 +8,9 @@ import {
     processNewProjectForm,
     projectValidation,
     showEditProjectForm,
-    processEditProjectForm
+    processEditProjectForm,
+    processVolunteerSignup,
+    processRemoveVolunteer
 } from '../controllers/projectController.js';
 
 const router = express.Router();
@@ -16,6 +18,11 @@ const router = express.Router();
 router.get('/projects', buildProjects);
 
 router.get('/project/:id', buildProjectDetails);
+
+// Volunteer signup and removal routes
+router.get('/volunteer/:projectId', requireLogin, processVolunteerSignup);
+
+router.get('/remove-volunteer/:projectId', requireLogin, processRemoveVolunteer);
 
 // Route for new project page
 router.get('/new-project', requireRole('admin'), showNewProjectForm);

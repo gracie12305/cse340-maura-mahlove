@@ -53,9 +53,31 @@
             <% } %>
 
 
-                <p>
-                    <a href="/projects">Back to Projects</a>
-                </p>
+                <% if (user ) { %>
+
+                    <% if (isVolunteer) { %>
+                        <p>You are volunteering for this project!</p>
+
+                        <a href="/remove-volunteer/<%= project.project_id %>">
+                            Remove Volunteer Signup
+                        </a>
+
+                        <% } else { %>
+                            <a href="/volunteer/<%= project.project_id %>">
+                                Volunteer for this Project
+                            </a>
+                            <% } %>
+
+                                <% } else if (!user) { %>
+                                    <p>
+                                        Please <a href="/login">log in</a> to volunteer for this project.
+                                    </p>
+                                    <% } %>
+
+
+                                        <p>
+                                            <a href="/projects">Back to Projects</a>
+                                        </p>
     </main>
 
     <%- include('partials/footer') %>

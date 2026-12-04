@@ -6,13 +6,45 @@
         </h1>
 
         <h2>Dashboard</h2>
+
         <p>Name: <%= name %>
         </p>
         <p>Username: <%= email %>
         </p>
+
         <% if (user && user.role_name==='admin' ) { %>
             <p><a href="/users">View All Users</a></p>
             <% } %>
 
+                <section>
+                    <h2>My Volunteer Projects</h2>
+
+                    <% if (volunteerProjects.length> 0) { %>
+
+                        <% volunteerProjects.forEach((project)=> { %>
+                            <article>
+                                <h3>
+                                    <a href="/project/<%= project.project_id %>">
+                                        <%= project.project_name %>
+                                    </a>
+                                </h3>
+
+                                <p>Date: <%= project.date %>
+                                </p>
+                                <p>Location: <%= project.location %>
+                                </p>
+
+                                <a href="/remove-volunteer/<%= project.project_id %>">
+                                    Remove Volunteer Signup
+                                </a>
+                            </article>
+                            <% }) %>
+
+                                <% } else { %>
+                                    <p>You have not volunteered for any projects yet.</p>
+                                    <% } %>
+                </section>
+
     </main>
+
     <%- include('partials/footer') %>

@@ -18,6 +18,11 @@ import {
 
 import { body, validationResult } from 'express-validator';
 
+import {
+    addVolunteer,
+    removeVolunteer,
+    getVolunteerProjects
+} from '../model/volunteers.js';
 
 const NUMBER_OF_UPCOMING_PROJECTS = 5;
 
@@ -63,15 +68,28 @@ const buildProjectDetails = async (req, res) => {
         return res.status(404).render('404');
     }
 
+    const user = req.session.user;
+    let isVolunteer = false;
+
+    if (user) {
+        const volunteerProjects = await getVolunteerProjects(user.user_id);
+
+        isVolunteer = volunteerProjects.some(
+            (volunteerProject) =>
+                volunteerProject.project_id === Number(id)
+        );
+    }
+
     const title = 'Project Details';
 
     res.render('project', {
         title,
         project,
-        categories
+        categories,
+        user,
+        isVolunteer
     });
 };
-
 
 
 const showNewProjectForm = async (req, res) => {
@@ -161,6 +179,36 @@ const processEditProjectForm = async (req, res) => {
 
 };
 
+const processVolunteerSignup = async (req, res) => {
+    const userId = req.session.user.user_id;
+    const projectId = req.params.projectId;
+
+    try {
+        await addVolunteer(userId, projectId);
+        req.flash('success', 'You have successfully volunteered for this project!');
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        console.error('Error signing up as volunteer:', error);
+        req.flash('error', 'Unable to sign up. Please try again.');
+        res.redirect(`/project/${projectId}`);
+    }
+};
+
+const processRemoveVolunteer = async (req, res) => {
+    const userId = req.session.user.user_id;
+    const projectId = req.params.projectId;
+
+    try {
+        await removeVolunteer(userId, projectId);
+        req.flash('success', 'Your volunteer signup has been removed.');
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        console.error('Error removing volunteer signup:', error);
+        req.flash('error', 'Unable to remove signup. Please try again.');
+        res.redirect(`/project/${projectId}`);
+    }
+};
+
 
 export {
     buildProjects,
@@ -169,6 +217,8 @@ export {
     processNewProjectForm,
     projectValidation,
     showEditProjectForm,
-    processEditProjectForm
+    processEditProjectForm,
+    processVolunteerSignup,
+    processRemoveVolunteer
 
 };
